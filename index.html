@@ -1,0 +1,1733 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Music</title>
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#121212;
+  --bg-elev:#181818;
+  --card:#242424;
+  --card-hover:#2e2e2e;
+  --ink:#ffffff;
+  --mute:#b3b3b3;
+  --acc:#1ed760;
+  --acc-press:#169c46;
+  --line:#282828;
+  --onacc:#000000;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  background:linear-gradient(180deg,#1f1f1f 0%,#121212 240px);
+  background-color:var(--bg);
+  color:var(--ink);
+  font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:0 16px 215px;
+  min-height:100vh;
+}
+header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:16px 0 12px;
+  gap:10px;
+}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--acc);color:var(--onacc);
+  display:grid;place-items:center;font-weight:900;font-size:18px;
+}
+h1{font:700 22px/1.1 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;margin:0;letter-spacing:-0.4px}
+h1 small{display:block;font:400 12px/1.2 inherit;color:var(--mute);margin-top:2px}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.add{
+  background:var(--acc);color:var(--onacc);
+  padding:8px 15px;border-radius:500px;font-weight:700;font-size:13px;
+  transition:transform .1s,background .15s;
+}
+.add:active{transform:scale(.96);background:var(--acc-press)}
+.add.sec{background:var(--card);color:var(--ink)}
+.tabs{
+  display:flex;gap:8px;margin:4px 0 14px;overflow-x:auto;
+  scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:0 0 auto;padding:7px 14px;border-radius:500px;
+  background:var(--card);color:var(--ink);font-weight:600;font-size:13px;
+  transition:background .15s,color .15s;
+}
+.tabs button.on{background:var(--acc);color:var(--onacc)}
+.search-wrap{position:relative;margin-bottom:14px}
+.search{
+  width:100%;padding:11px 36px 11px 38px;border-radius:500px;
+  border:0;background:#242424;color:var(--ink);font-size:14px;
+}
+.search::placeholder{color:var(--mute)}
+.search-ic{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  color:var(--mute);font-size:15px;pointer-events:none;
+}
+.search-clr{
+  position:absolute;right:12px;top:50%;transform:translateY(-50%);
+  color:var(--mute);font-size:16px;padding:4px;display:none;
+}
+.search-clr.on{display:block}
+.row{
+  display:flex;align-items:center;gap:12px;padding:8px 6px;
+  border-radius:8px;transition:background .12s;
+}
+.row:active{background:var(--card)}
+.row .main{flex:1;min-width:0;text-align:left}
+.t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;font-size:15px}
+.s{color:var(--mute);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.row.now .t{color:var(--acc)}
+.dot{
+  width:46px;height:46px;border-radius:6px;background:var(--card);
+  display:grid;place-items:center;font-weight:700;color:var(--acc);
+  flex:none;overflow:hidden;font-size:16px;
+}
+.dot.round{border-radius:50%}
+.more{padding:8px 10px;color:var(--mute);font-size:20px;flex:none}
+.save-meta{
+  background:rgba(30,215,96,.14);color:var(--acc);
+  border:1px solid rgba(30,215,96,.35);
+  padding:5px 10px;border-radius:500px;font-size:12px;font-weight:700;flex:none;
+}
+.badge{
+  display:inline-block;background:#333;color:#fff;font-size:10px;
+  padding:1px 6px;border-radius:4px;font-weight:700;margin-right:5px;vertical-align:middle;
+}
+.badge.full{background:rgba(30,215,96,.2);color:var(--acc)}
+.empty{padding:44px 16px;text-align:center;color:var(--mute);font-size:14px}
+.bar{display:flex;gap:8px;align-items:center;margin:10px 0 10px;flex-wrap:wrap}
+.bar .back{color:var(--ink);font-weight:700;padding:6px 10px 6px 0;font-size:15px}
+.bar .grow{flex:1;font-weight:700;font-size:17px;letter-spacing:-0.2px}
+.pill{
+  background:var(--card);padding:7px 13px;border-radius:500px;
+  color:var(--ink);font-size:13px;font-weight:600;
+}
+.pill.acc{background:var(--acc);color:var(--onacc);font-weight:700}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.card{
+  display:flex;gap:10px;align-items:center;background:var(--card);
+  border-radius:6px;padding:0 8px 0 0;overflow:hidden;text-align:left;height:54px;
+}
+.card .ic{
+  width:54px;height:54px;display:grid;place-items:center;
+  background:linear-gradient(135deg,#450af5,#c4efd9);
+  font-size:20px;color:#fff;flex:none;
+}
+.card>span:last-child{min-width:0}
+.heart{padding:6px 8px;font-size:20px;color:var(--mute);flex:none}
+.heart.on{color:var(--acc)}
+.busy{
+  display:none;align-items:center;gap:10px;background:var(--card);
+  border-radius:10px;padding:10px 14px;margin:8px 0 12px;color:var(--ink);font-size:13px;
+}
+.busy.on{display:flex}
+.busy .grow{flex:1}
+.spin{width:16px;height:16px;border:2.5px solid #444;border-top-color:var(--acc);border-radius:50%;animation:sp .8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chips{display:flex;gap:10px;overflow-x:auto;padding-bottom:10px;margin-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:none;background:var(--card);padding:12px 15px;border-radius:8px;
+  font-weight:700;min-width:118px;text-align:left;border-left:4px solid var(--acc);
+}
+.chip small{display:block;color:var(--mute);font-weight:400;margin-top:2px;font-size:12px}
+.th{background-size:cover;background-position:center;overflow:hidden}
+
+/* Spotify-style Floating Mini & Full Player */
+.player{
+  position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));
+  background:#282828;border-radius:12px;
+  padding:10px 14px 10px;
+  box-shadow:0 8px 28px rgba(0,0,0,.65);
+  z-index:4;transition:all .2s ease;
+}
+.mini-top{display:flex;align-items:center;gap:10px}
+.mini-art{
+  width:42px;height:42px;border-radius:6px;background:#383838 center/cover;
+  display:grid;place-items:center;color:var(--acc);font-weight:700;flex:none;
+}
+.np{flex:1;min-width:0;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.np div:first-child{min-width:0}
+.seek{width:100%;accent-color:var(--acc);margin:6px 0 0;height:4px}
+.times{display:flex;justify-content:space-between;color:var(--mute);font-size:11px;margin-top:2px}
+.ctl{display:flex;justify-content:space-between;align-items:center;margin-top:4px}
+.ctl button{font-size:20px;padding:4px 10px;border-radius:50%;color:var(--mute)}
+.ctl button.on{color:var(--acc)}
+.ctl .pp{background:#fff;color:#000;width:44px;height:44px;font-size:20px;display:grid;place-items:center}
+.player .fo{display:none}
+.player.full{
+  inset:0;border-radius:0;display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#3b2a73 0%,#121212 72%);
+  padding:18px 20px calc(22px + env(safe-area-inset-bottom,0px));
+}
+.player.full .fo{display:block}
+.player.full .mini-art{display:none}
+.player.full .tools{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.player.full .ctl .pp{width:62px;height:62px;font-size:26px}
+.cover{
+  width:min(74vw,320px);aspect-ratio:1;border-radius:12px;
+  margin:12px auto 16px;
+  background:linear-gradient(135deg,#450af5,#1ed760) center/cover;
+  box-shadow:0 14px 36px rgba(0,0,0,.6);
+}
+.lyr{flex:1;overflow:auto;text-align:center;font:700 19px/1.4 inherit;color:var(--mute);margin:4px 0}
+.lyr p{margin:10px 0}.lyr p.on{color:var(--ink)}
+
+/* Hidden YouTube IFrame Engine for 100% Full-Song Fallback */
+#ytHost{position:fixed;width:1px;height:1px;opacity:0.01;pointer-events:none;bottom:0;left:0}
+
+/* Bottom Sheet */
+.sheetbg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;z-index:10}
+.sheet{
+  background:#242424;width:100%;border-radius:18px 18px 0 0;
+  padding:16px 16px calc(18px + env(safe-area-inset-bottom,0px));
+  max-height:84%;overflow:auto;
+}
+.sheet h3{margin:0 0 10px;font:700 18px inherit}
+.sheet button.item{
+  display:block;width:100%;text-align:left;padding:13px 6px;
+  border-bottom:1px solid #333;font-size:15px;
+}
+.sheet input{
+  width:100%;padding:12px 14px;border-radius:10px;border:1px solid #3e3e3e;
+  background:#121212;color:var(--ink);margin:6px 0 12px;font-size:15px;
+}
+.sheet .ok{
+  display:block;width:100%;padding:13px;background:var(--acc);color:var(--onacc);
+  text-align:center;border-radius:500px;font-weight:700;border:0;margin-top:8px;
+}
+.note{font-size:12px;color:var(--mute);margin:8px 0}
+.card2{background:var(--bg-elev);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+.big{background:var(--acc);color:var(--onacc);border-radius:500px;padding:13px;width:100%;font-weight:700;margin-bottom:10px;font-size:15px}
+.big.sec{background:var(--card);color:var(--ink)}
+.sheet{max-height:75vh;overflow:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">♫</div>
+    <h1>My Music<small id="count">Your library</small></h1>
+  </div>
+  <div style="display:flex;gap:8px">
+    <button class="add sec" id="syncBtn">Sync</button>
+    <button class="add" id="addBtn">+ Add</button>
+  </div>
+</header>
+
+<input type="file" id="files" multiple hidden>
+<input type="file" id="dirPicker" webkitdirectory directory multiple hidden>
+<div class="busy" id="busy"><span class="spin"></span><span class="grow" id="bm"></span><button class="pill" id="stopBusy" style="display:none">Stop</button></div>
+
+<div class="tabs" id="tabs">
+  <button data-t="home">Home</button>
+  <button data-t="search">Search</button>
+  <button data-t="songs">Library</button>
+  <button data-t="artists">Artists</button>
+  <button data-t="lists">Playlists</button>
+  <button data-t="folders">Folders</button>
+  <button data-t="dj">DJ Mix</button>
+</div>
+
+<div class="search-wrap" id="searchWrap">
+  <span class="search-ic">🔍</span>
+  <input class="search" id="gs" placeholder="Search full songs online or offline...">
+  <button class="search-clr" id="gsClr" aria-label="Clear">✕</button>
+</div>
+
+<div id="main"></div>
+<div id="ytHost"></div>
+
+<div class="player" id="pl">
+  <div class="fo"><button class="pill" id="min">⌄ Minimize</button><div class="cover" id="cov"></div></div>
+  <div class="fo lyr" id="lyr"></div>
+  <div class="mini-top">
+    <div class="mini-art" id="miniArt">♪</div>
+    <div class="np">
+      <div id="npTap"><div class="t" id="pt">Not playing</div><div class="s" id="pa">Search online or add local songs</div></div>
+      <button class="heart" id="phe" aria-label="Like">♡</button>
+    </div>
+  </div>
+  <input type="range" class="seek" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+  <div class="times"><span id="tc">0:00</span><span id="td">0:00</span></div>
+  <div class="ctl">
+    <button id="shuf" aria-label="Shuffle">⇄</button>
+    <button id="prev" aria-label="Previous">⏮</button>
+    <button class="pp" id="pp" aria-label="Play or pause">▶</button>
+    <button id="next" aria-label="Next">⏭</button>
+    <button id="rep" aria-label="Repeat">⟲</button>
+  </div>
+  <div class="fo tools">
+    <button class="pill" id="qb">Queue</button>
+    <button class="pill" id="sl">Sleep</button>
+    <button class="pill" id="sp">1×</button>
+    <button class="pill" id="eqb">EQ</button>
+  </div>
+</div>
+<audio id="a" preload="auto" playsinline webkit-playsinline></audio>
+
+<script>
+const $=s=>document.querySelector(s), A=$('#a');
+let songs=[],pl={},art={},st={likes:[],plays:{},added:{},recent:[],folder:{},yr:{},gn:{},cov:{}},tab='home',sel=null,q='',queue=[],cur=-1,shuf=false,rep=0;
+let gq='',gt=null,gseq=0,stopScan=false;
+const NAMES={liked:'Liked Songs',top:'On Repeat',new:'Recently Added',recent:'Recently Played'};
+
+try{
+  pl=JSON.parse(localStorage.getItem('pl')||'{}');
+  art=JSON.parse(localStorage.getItem('art')||'{}');
+  st=Object.assign(st,JSON.parse(localStorage.getItem('st')||'{}'));
+}catch(e){}
+
+const save=()=>{try{localStorage.setItem('pl',JSON.stringify(pl));localStorage.setItem('art',JSON.stringify(art));localStorage.setItem('st',JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=t=>{if(!isFinite(t)||t<0)return'0:00';t=Math.floor(t);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
+const artistOf=s=>art[s.name]||s.artist;
+
+function cleanTitleForSearch(t){
+  return t
+    .replace(/\([^)]*(official|video|audio|lyrics|full|hd|4k|kbps|mp3|remix|slowed|reverb)[^)]*\)/gi,'')
+    .replace(/\[[^\]]*\]/g,'')
+    .replace(/\b(ft\.?|feat\.?|prod\.?)\b.*$/i,'')
+    .replace(/[_|]+/g,' ')
+    .replace(/\s+/g,' ')
+    .trim();
+}
+
+function parse(n){
+  let s=n.replace(/\.[^.]+$/,'').replace(/\(?MP3[_ ]?\d*K?\)?/gi,'').replace(/^_+/,'').trim();
+  const p=s.split(/\s+[-–|]\s+|_\s+_\s*/).map(x=>x.replace(/_/g,' ').replace(/\s+/g,' ').trim()).filter(Boolean);
+  if(p.length>1)return{artist:p[0],title:p.slice(1).join(' - ')};
+  return{artist:'Unknown artist',title:(p[0]||n)};
+}
+
+// ============================================================================
+// INSTANT STARTUP ENGINE (0ms UI Render + Lazy On-Demand Audio Loading!)
+// Never reads gigabytes of audio bytes into RAM on startup!
+// ============================================================================
+const AUDIO_EXT_RE=/\.(mp3|m4a|mp4|wav|flac|ogg|oga|aac|opus|amr|3gp|wma|webm|alac|aiff)$/i;
+const AUDIO_MIME_RE=/^(audio\/|video\/mp4|video\/webm|application\/ogg)/i;
+
+function isAudioFile(f){
+  if(!f||!f.name)return false;
+  if(f.size!==undefined&&f.size===0)return false;
+  return AUDIO_EXT_RE.test(f.name)||AUDIO_MIME_RE.test(f.type||'');
+}
+
+function guessMime(name){
+  const ext=(name.split('.').pop()||'').toLowerCase();
+  const map={mp3:'audio/mpeg',m4a:'audio/mp4',mp4:'audio/mp4',wav:'audio/wav',flac:'audio/flac',ogg:'audio/ogg',oga:'audio/ogg',aac:'audio/aac',opus:'audio/opus',webm:'audio/webm'};
+  return map[ext]||'audio/mpeg';
+}
+
+function uniqueSongKey(f){
+  return f.size ? `${f.name}::${f.size}` : f.name;
+}
+
+// Lightweight instant index in localStorage so the entire song list appears in <10ms on open!
+function saveFastCatalog(){
+  try{
+    const catalog=songs.map(s=>({
+      name:s.name,
+      origName:s.origName||s.name,
+      title:s.title,
+      artist:s.artist,
+      size:s.size||0,
+      year:s.year||'',
+      genre:s.genre||'',
+      cov:s.cov||''
+    }));
+    localStorage.setItem('fast_cat_v1',JSON.stringify(catalog));
+  }catch(e){}
+}
+
+// Load fast catalog synchronously BEFORE first render (Instant 0ms startup!)
+try{
+  const cachedCat=JSON.parse(localStorage.getItem('fast_cat_v1')||'[]');
+  if(Array.isArray(cachedCat)&&cachedCat.length){
+    songs=cachedCat.map(c=>({
+      ...c,
+      url:'', // Resolved lazily the exact millisecond you tap a song to play!
+      needsLazyLoad:true
+    }));
+  }
+}catch(e){}
+
+const hdb=()=>new Promise((ok,no)=>{
+  const r=indexedDB.open('mp_perm',3);
+  r.onupgradeneeded=()=>{
+    const d=r.result;
+    if(!d.objectStoreNames.contains('h'))d.createObjectStore('h');
+    if(!d.objectStoreNames.contains('f'))d.createObjectStore('f');
+    if(!d.objectStoreNames.contains('lrc'))d.createObjectStore('lrc');
+  };
+  r.onsuccess=()=>ok(r.result);
+  r.onerror=no;
+});
+
+if(navigator.storage&&navigator.storage.persist){
+  navigator.storage.persist().catch(()=>{});
+}
+
+// Fetch a single song's audio URL from IndexedDB ONLY when you tap Play (takes ~5ms for 1 song!)
+async function ensurePlayableUrl(s){
+  if(!s||s.online)return s?s.url:'';
+  if(s.url)return s.url;
+  try{
+    const d=await hdb();
+    const rec=await new Promise(ok=>{
+      const r=d.transaction('f').objectStore('f').get(s.name);
+      r.onsuccess=()=>ok(r.result||null);
+      r.onerror=()=>ok(null);
+    });
+    if(rec){
+      let blobObj=null;
+      if(rec.buf)blobObj=new Blob([rec.buf],{type:rec.type||guessMime(s.origName||s.name)});
+      else if(rec instanceof Blob)blobObj=rec;
+      if(blobObj){
+        s.file=blobObj;
+        s.url=URL.createObjectURL(blobObj);
+        s.needsLazyLoad=false;
+        return s.url;
+      }
+    }
+  }catch(e){}
+  return '';
+}
+
+async function fputPermanent(fileObj, internalName){
+  try{
+    const buf=await fileObj.arrayBuffer();
+    const d=await hdb();
+    const record={
+      name:internalName,
+      origName:fileObj.name,
+      type:fileObj.type||guessMime(fileObj.name),
+      size:fileObj.size||buf.byteLength,
+      buf:buf
+    };
+    await new Promise((ok,no)=>{
+      const tx=d.transaction('f','readwrite');
+      tx.objectStore('f').put(record,internalName);
+      tx.oncomplete=ok;
+      tx.onerror=no;
+    });
+  }catch(e){
+    try{
+      const d=await hdb();
+      d.transaction('f','readwrite').objectStore('f').put(fileObj,internalName);
+    }catch(e2){}
+  }
+}
+
+async function fdel(n){
+  try{
+    const d=await hdb();
+    d.transaction('f','readwrite').objectStore('f').delete(n);
+  }catch(e){}
+}
+
+async function saveDirHandle(handle){
+  try{
+    const d=await hdb();
+    d.transaction('h','readwrite').objectStore('h').put(handle,'music_dir');
+  }catch(e){}
+}
+
+async function getDirHandle(){
+  try{
+    const d=await hdb();
+    return await new Promise(ok=>{
+      const r=d.transaction('h').objectStore('h').get('music_dir');
+      r.onsuccess=()=>ok(r.result||null);
+      r.onerror=()=>ok(null);
+    });
+  }catch(e){return null;}
+}
+
+// Fast background verification of IndexedDB keys (reads ONLY keys, NOT heavy audio files!)
+(async function verifyStoredKeys(){
+  try{
+    const d=await hdb();
+    // 1. Load .lrc lyrics quietly in background
+    try{
+      const allLrcs=await new Promise(ok=>{
+        const r=d.transaction('lrc').objectStore('lrc').getAll();
+        r.onsuccess=()=>ok(r.result||[]);
+        r.onerror=()=>ok([]);
+      });
+      allLrcs.forEach(item=>lrcs.push({k:nk(item.name),t:item.t}));
+    }catch(e){}
+
+    // 2. If fast_cat_v1 was empty (e.g. first launch after migration), populate from IndexedDB keys
+    if(!songs.length){
+      const records=await new Promise(ok=>{
+        const r=d.transaction('f').objectStore('f').getAll();
+        r.onsuccess=()=>ok(r.result||[]);
+        r.onerror=()=>ok([]);
+      });
+      if(records.length){
+        for(const rec of records){
+          const internalName=rec.name;
+          const origName=rec.origName||rec.name;
+          const so={
+            name:internalName,
+            origName:origName,
+            size:rec.size||0,
+            url:'',
+            needsLazyLoad:true,
+            ...parse(origName)
+          };
+          if(st.yr&&st.yr[internalName])so.year=st.yr[internalName];
+          if(st.gn&&st.gn[internalName])so.genre=st.gn[internalName];
+          if(st.cov&&st.cov[internalName])so.cov=st.cov[internalName];
+          songs.push(so);
+        }
+        songs.sort((a,b)=>a.title.localeCompare(b.title));
+        saveFastCatalog();
+        render();
+      }
+    }
+  }catch(e){}
+})();
+
+async function importFileList(fileList, isSync=false){
+  const files=Array.from(fileList||[]);
+  if(!files.length)return;
+
+  busy('Saving '+files.length+' file'+(files.length===1?'':'s')+'…');
+  await new Promise(r=>setTimeout(r,15));
+
+  const fresh=[];
+  let skippedDupes=0, skippedNonAudio=0;
+
+  for(let idx=0;idx<files.length;idx++){
+    const f=files[idx];
+    if(/\.lrc$/i.test(f.name)){
+      f.text().then(async t=>{
+        lrcs.push({k:nk(f.name),t});
+        try{const d=await hdb();d.transaction('lrc','readwrite').objectStore('lrc').put({name:f.name,t},f.name)}catch(e){}
+      }).catch(()=>{});
+      continue;
+    }
+    if(!isAudioFile(f)){
+      skippedNonAudio++;
+      continue;
+    }
+
+    const uKey=uniqueSongKey(f);
+    const existing=songs.find(s=>uniqueSongKey(s)===uKey || (s.name===f.name && (!s.size || !f.size)));
+    if(existing){
+      skippedDupes++;
+      continue;
+    }
+
+    if(idx%5===0)busy(`Saving (${idx+1}/${files.length}): ${f.name}`);
+    const internalName=songs.some(s=>s.name===f.name) ? `${f.name} (${Math.round(f.size/1024)}KB)` : f.name;
+
+    if(!st.added[internalName])st.added[internalName]=Date.now()+songs.length;
+    const parsed=parse(f.name);
+    const so={
+      file:f,
+      name:internalName,
+      origName:f.name,
+      size:f.size||0,
+      url:URL.createObjectURL(f),
+      ...parsed
+    };
+
+    let relFolder=null;
+    if(f.webkitRelativePath&&f.webkitRelativePath.includes('/')){
+      const parts=f.webkitRelativePath.split('/');
+      if(parts.length>=2)relFolder=parts[parts.length-2];
+    }
+    const af=relFolder||autoFolder(f.name);
+    if(af&&!st.folder[internalName])st.folder[internalName]=af;
+    if(st.yr&&st.yr[internalName])so.year=st.yr[internalName];
+    if(st.gn&&st.gn[internalName])so.genre=st.gn[internalName];
+    if(st.cov&&st.cov[internalName])so.cov=st.cov[internalName];
+
+    await fputPermanent(f, internalName);
+
+    songs.push(so);
+    fresh.push(so);
+    qcover(f,so);
+  }
+
+  songs.sort((a,b)=>a.title.localeCompare(b.title));
+  save();
+  saveFastCatalog();
+  busy('');
+  render();
+
+  if(!fresh.length){
+    let msg='No new songs found.';
+    if(skippedDupes>0)msg=`All ${skippedDupes} song${skippedDupes===1?' is':'s are'} already in your library.`;
+    else if(skippedNonAudio>0)msg=`Selected ${skippedNonAudio} non-audio file${skippedNonAudio===1?'':'s'}.`;
+    sheet('Library Status',[{l:msg},{l:'OK'}]);
+    return;
+  }
+
+  const nf=fresh.filter(s=>!st.folder[s.name]);
+  if(isSync&&!nf.length){
+    sheet('Sync Complete',[{l:`Saved ${fresh.length} new song${fresh.length===1?'':'s'}`+(skippedDupes?` (${skippedDupes} already saved)`:'')}]);
+  }
+  if(nf.length){
+    ask(`Folder name for ${nf.length} new song${nf.length===1?'':'s'}`,'Downloads',n=>{
+      nf.forEach(s=>st.folder[s.name]=n||'Music');
+      save();
+      render();
+    });
+  }else if(!isSync){
+    sheet('Saved Permanently',[{l:`${fresh.length} new song${fresh.length===1?'':'s'} saved! Opens instantly from now on.`}]);
+  }
+}
+
+async function scanDirectoryHandle(dirHandle, isSync){
+  busy('Scanning folder “'+dirHandle.name+'”…');
+  const out=[];
+  async function walk(d){
+    for await(const [name,h] of d.entries()){
+      if(h.kind==='directory')await walk(h);
+      else if(isAudioFile({name})||/\.lrc$/i.test(name)){
+        const file=await h.getFile();
+        if(!st.folder[file.name])st.folder[file.name]=d.name;
+        out.push(file);
+      }
+    }
+  }
+  await walk(dirHandle);
+  await importFileList(out, isSync);
+}
+
+// ============================================================================
+// FULL-SONG ONLINE STREAMING ENGINE (NO 30-SEC PREVIEWS)
+// ============================================================================
+const SAAVN_MIRRORS=[
+  'https://saavnx.vercel.app/api',
+  'https://saavn.dev/api',
+  'https://jiosaavn-api-privatecvc2.vercel.app',
+  'https://jiosaavn-api-lemon.vercel.app',
+  'https://jiosaavn-api-2-harsh-patel.vercel.app'
+];
+
+const PIPED_INSTANCES=[
+  'https://pipedapi.kavin.rocks',
+  'https://pipedapi.tokhmi.xyz',
+  'https://pipedapi.moomoo.me',
+  'https://api.piped.projectsegfau.lt'
+];
+
+function decodeHtml(str){
+  if(!str)return'';
+  const txt=document.createElement('textarea');
+  txt.innerHTML=str;
+  return txt.value;
+}
+
+async function fetchWithTimeout(url,ms=4500){
+  const ctrl=new AbortController();
+  const tid=setTimeout(()=>ctrl.abort(),ms);
+  try{
+    const res=await fetch(url,{signal:ctrl.signal});
+    clearTimeout(tid);
+    return res;
+  }catch(e){
+    clearTimeout(tid);
+    throw e;
+  }
+}
+
+async function searchSaavnFull(query){
+  const qEnc=encodeURIComponent(query);
+  for(const base of SAAVN_MIRRORS){
+    try{
+      const res=await fetchWithTimeout(`${base}/search/songs?query=${qEnc}&limit=25`,4200);
+      if(!res.ok)continue;
+      const json=await res.json();
+      const list=(json.data&&json.data.results)||json.results||[];
+      if(Array.isArray(list)&&list.length){
+        const parsed=list.map(item=>{
+          const dl=item.downloadUrl||item.media_url||[];
+          let streamUrl='';
+          if(Array.isArray(dl)&&dl.length){
+            const best=dl[dl.length-1];
+            streamUrl=best.url||best.link||'';
+          }else if(typeof dl==='string'){
+            streamUrl=dl;
+          }
+          const imgs=item.image||[];
+          const coverUrl=Array.isArray(imgs)&&imgs.length?(imgs[imgs.length-1].url||imgs[imgs.length-1].link||''):(typeof imgs==='string'?imgs:'');
+          const primaryArtists=item.artists&&item.artists.primary
+            ? item.artists.primary.map(a=>a.name).join(', ')
+            : (item.primaryArtists||item.singers||item.artist||'Unknown artist');
+          return{
+            id:item.id||streamUrl,
+            title:decodeHtml(item.name||item.title||'Unknown'),
+            artist:decodeHtml(primaryArtists),
+            album:decodeHtml((item.album&&item.album.name)||item.album||''),
+            year:String(item.year||''),
+            genre:decodeHtml(item.language||'Music'),
+            duration:Number(item.duration||0),
+            url:streamUrl,
+            cov:coverUrl,
+            sourceType:'FULL_MP3',
+            online:true
+          };
+        }).filter(x=>x.url);
+        if(parsed.length)return parsed;
+      }
+    }catch(e){}
+  }
+  return [];
+}
+
+async function searchPipedFull(query){
+  const qEnc=encodeURIComponent(query);
+  for(const base of PIPED_INSTANCES){
+    try{
+      const res=await fetchWithTimeout(`${base}/search?q=${qEnc}&filter=music_songs`,4200);
+      if(!res.ok)continue;
+      const json=await res.json();
+      const items=json.items||[];
+      const songsOnly=items.filter(x=>x.url&&x.url.includes('/watch?v=')).slice(0,20);
+      if(songsOnly.length){
+        return songsOnly.map(item=>{
+          const vid=(item.url.match(/[?&]v=([\w-]{11})/)||[])[1]||'';
+          return{
+            id:vid,
+            ytId:vid,
+            pipedBase:base,
+            title:item.title||'Unknown',
+            artist:(item.uploaderName||'YouTube Music').replace(/ - Topic$/i,''),
+            album:'Online Stream',
+            year:'',
+            genre:'Music',
+            duration:Number(item.duration||0),
+            url:'',
+            cov:item.thumbnail||`https://i.ytimg.com/vi/${vid}/hqdefault.jpg`,
+            sourceType:'FULL_YT',
+            online:true
+          };
+        }).filter(x=>x.ytId);
+      }
+    }catch(e){}
+  }
+  return [];
+}
+
+async function resolvePipedAudioUrl(track){
+  if(track.url)return track.url;
+  const instances=[track.pipedBase,...PIPED_INSTANCES].filter(Boolean);
+  for(const base of instances){
+    try{
+      const res=await fetchWithTimeout(`${base}/streams/${track.ytId}`,4000);
+      if(!res.ok)continue;
+      const data=await res.json();
+      const audios=(data.audioStreams||[]).filter(s=>s.url&&s.mimeType&&s.mimeType.includes('audio'));
+      if(audios.length){
+        audios.sort((a,b)=>(b.bitrate||0)-(a.bitrate||0));
+        track.url=audios[0].url;
+        return track.url;
+      }
+    }catch(e){}
+  }
+  return '';
+}
+
+async function searchAudiusFull(query){
+  try{
+    const res=await fetchWithTimeout('https://api.audius.co/v1/tracks/search?app_name=MyMusic&limit=25&query='+encodeURIComponent(query),5000);
+    if(!res.ok)return[];
+    const json=await res.json();
+    return(json.data||[]).filter(t=>t.id&&t.is_streamable!==false).map(t=>({
+      id:'audius-'+t.id,
+      title:t.title||'Unknown',
+      artist:(t.user&&t.user.name)||'Unknown artist',
+      album:'Audius',
+      year:String((t.release_date||t.created_at||'').slice(0,4)),
+      genre:t.genre||'Music',
+      duration:Number(t.duration||0),
+      url:'https://api.audius.co/v1/tracks/'+t.id+'/stream?app_name=MyMusic',
+      cov:(t.artwork&&(t.artwork['480x480']||t.artwork['150x150']))||'',
+      sourceType:'FULL_MP3',
+      online:true
+    }));
+  }catch(e){return[]}
+}
+
+async function fetchFullOnlineSongs(query){
+  const saavn=await searchSaavnFull(query);
+  if(saavn.length)return saavn;
+
+  const audius=await searchAudiusFull(query);
+  if(audius.length)return audius;
+
+  const piped=await searchPipedFull(query);
+  if(piped.length)return piped;
+
+  const d=await jsonp('https://itunes.apple.com/search?media=music&entity=song&country=IN&limit=20&term='+encodeURIComponent(query));
+  return(d.results||[]).map(r=>({
+    id:r.trackId,
+    title:r.trackName,
+    artist:r.artistName,
+    album:r.collectionName||'',
+    year:(r.releaseDate||'').slice(0,4),
+    genre:r.primaryGenreName||'',
+    duration:Math.round((r.trackTimeMillis||210000)/1000),
+    url:'',
+    cov:(r.artworkUrl100||'').replace('100x100','500x500'),
+    sourceType:'FULL_YT_SEARCH',
+    online:true
+  }));
+}
+
+let ytPlayer=null,ytReady=false,ytPoll=null,usingYT=false;
+(function loadYTAPI(){
+  const tag=document.createElement('script');
+  tag.src='https://www.youtube.com/iframe_api';
+  document.head.appendChild(tag);
+})();
+window.onYouTubeIframeAPIReady=function(){
+  ytPlayer=new YT.Player('ytHost',{
+    height:'120',width:'120',
+    playerVars:{autoplay:1,controls:0,playsinline:1,rel:0,fs:0},
+    events:{
+      onReady:()=>{ytReady=true},
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.PLAYING){
+          ytMS('playing');
+          $('#pp').textContent='❚❚';
+          const s=queue[cur];
+          if(s)$('#pa').textContent=artistOf(s)+' · Full Song';
+          clearInterval(ytPoll);
+          ytPoll=setInterval(()=>{
+            if(!usingYT||!ytPlayer||!ytPlayer.getDuration)return;
+            const d=ytPlayer.getDuration(),c=ytPlayer.getCurrentTime();
+            if(d>0){
+              $('#tc').textContent=fmt(c);
+              $('#td').textContent=fmt(d);
+              $('#seek').value=(c/d)*100;
+            }
+          },500);
+        }else if(e.data===YT.PlayerState.PAUSED){
+          if(usingYT){$('#pp').textContent='▶';ytMS('paused')}
+        }else if(e.data===YT.PlayerState.ENDED){
+          if(usingYT){
+            if(rep===2){ytPlayer.seekTo(0);ytPlayer.playVideo()}
+            else step(1);
+          }
+        }
+      }
+    }
+  });
+};
+
+function stopYT(){
+  usingYT=false;wantYT=false;try{KA.pause()}catch(e){}
+  clearInterval(ytPoll);
+  if(ytReady&&ytPlayer&&ytPlayer.stopVideo){try{ytPlayer.stopVideo()}catch(e){}}
+}
+
+async function playViaYouTubeFull(s){
+  A.pause();
+  usingYT=true;wantYT=true;try{KA.play().catch(()=>{})}catch(e){}
+  if(typeof meta==='function')meta();
+  $('#pa').textContent='Loading full song…';
+  if(!ytReady||!ytPlayer){
+    $('#pa').textContent='Player initializing — tap ▶ in 2s';
+    return;
+  }
+  if(s.ytId){
+    ytPlayer.loadVideoById(s.ytId);
+    return;
+  }
+  const found=await searchPipedFull(`${s.title} ${s.artist} audio`);
+  if(found.length&&found[0].ytId){
+    s.ytId=found[0].ytId;
+    ytPlayer.loadVideoById(s.ytId);
+  }else{
+    ytPlayer.loadPlaylist({listType:'search',list:`${s.title} ${s.artist} official audio`});
+  }
+}
+
+$('#addBtn').onclick=()=>{
+  sheet('Add Songs (Saved Permanently)',[
+    {l:'🎵 Select Audio Files (Downloads / Music)',f:()=>{
+      const inp=$('#files');
+      inp.value='';
+      inp.click();
+    }},
+    {l:'📁 Link Music / Downloads Folder (Auto-Sync)',f:async()=>{
+      if(window.showDirectoryPicker){
+        try{
+          const dir=await window.showDirectoryPicker({mode:'read'});
+          await saveDirHandle(dir);
+          await scanDirectoryHandle(dir,false);
+          return;
+        }catch(e){
+          busy('');
+          if(e&&e.name==='AbortError')return;
+        }
+      }
+      const dinp=$('#dirPicker');
+      dinp.value='';
+      dinp.click();
+    }},
+    {l:'Cancel'}
+  ]);
+};
+
+$('#syncBtn').onclick=async()=>{
+  if(window.showDirectoryPicker){
+    try{
+      let dir=await getDirHandle();
+      if(dir){
+        const perm=await dir.requestPermission({mode:'read'});
+        if(perm!=='granted')dir=null;
+      }
+      if(!dir){
+        dir=await window.showDirectoryPicker({mode:'read'});
+        await saveDirHandle(dir);
+      }
+      await scanDirectoryHandle(dir,true);
+      return;
+    }catch(e){
+      busy('');
+      if(e&&e.name==='AbortError')return;
+    }
+  }
+  window._sy=1;
+  const inp=$('#files');
+  inp.value='';
+  inp.click();
+};
+
+$('#files').onchange=async e=>{
+  const isSync=!!window._sy;
+  window._sy=0;
+  await importFileList(e.target.files,isSync);
+  e.target.value='';
+};
+
+$('#dirPicker').onchange=async e=>{
+  await importFileList(e.target.files,false);
+  e.target.value='';
+};
+
+$('#stopBusy').onclick=()=>{stopScan=true};
+
+function currentList(){
+  let l=songs;
+  if(tab==='songs'&&sel===null){
+    l=songs.filter(isMusic);
+    if(sortBy==='Artist')l.sort((a,b)=>artistOf(a).localeCompare(artistOf(b)));
+    else if(sortBy==='Recent')l.sort((a,b)=>(st.added[b.name]||0)-(st.added[a.name]||0));
+  }
+  if(tab==='folders'&&sel!==null)l=songs.filter(s=>folderOf(s)===sel);
+  if(tab==='artists'&&sel!==null)l=songs.filter(s=>artistOf(s)===sel);
+  if(tab==='home'&&sel!==null){
+    const by=n=>songs.find(s=>s.name===n);
+    if(String(sel).startsWith('g:')){const[k,n]=sel.slice(2).split('|');l=(groups()[k]||{})[n]||[]}
+    else if(sel==='liked')l=st.likes.map(by).filter(Boolean);
+    else if(sel==='top')l=songs.filter(s=>st.plays[s.name]).sort((a,b)=>st.plays[b.name]-st.plays[a.name]);
+    else if(sel==='new')l=[...songs].sort((a,b)=>(st.added[b.name]||0)-(st.added[a.name]||0)).slice(0,30);
+    else l=st.recent.map(by).filter(Boolean);
+  }
+  if(tab==='lists'&&sel!==null)l=(pl[sel]||[]).map(n=>songs.find(s=>s.name===n)).filter(Boolean);
+  if(q)l=l.filter(matchQ(q));
+  return l;
+}
+
+function render(){
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
+  $('#count').textContent=songs.length?songs.length+' saved songs · '+Object.keys(pl).length+' playlists':'Full Online & Offline Player';
+  $('#searchWrap').style.display=tab==='dj'?'none':'block';
+  $('#gsClr').classList.toggle('on',!!gq.trim());
+
+  const m=$('#main');let h='';
+
+  if(tab==='search'||(gq.trim()&&tab!=='dj')){
+    if(!gq.trim()){
+      h='<div class="bar"><span class="grow">Stream Full Songs Online</span></div>'
+       +'<div class="chips">'
+       +['Trending Hindi','Punjabi Hits','Arijit Singh','Diljit Dosanjh','90s Bollywood','Party Mix'].map(tag=>`<button class="chip" data-quick="${tag}">${tag}<small>Full-length tracks</small></button>`).join('')
+       +'</div>'
+       +'<div class="empty">Search any song, artist, or album above to play the <b>full song</b> directly inside the app.</div>';
+    }else{
+      h='<div id="go"></div><div id="gl"></div>';
+    }
+    m.innerHTML=h;
+    if(gq.trim()){
+      localRes();
+      if(window._oq===gq.trim())onlineRes();
+      else{clearTimeout(gt);gt=setTimeout(onlineRes,450)}
+    }
+    return;
+  }
+
+  if(!songs.length&&tab!=='dj'&&tab!=='lists'){
+    m.innerHTML='<div class="empty"><b>Welcome to My Music</b><br><br>Tap <b>+ Add</b> once to save your downloaded songs permanently into the app, or tap <b>Search</b> to stream full songs online.</div>';
+    return;
+  }
+
+  if(tab==='dj'){
+    h=djHTML();
+  }else if(tab==='home'&&sel===null){
+    const C=[['liked','♥',st.likes.length],['top','▲',songs.filter(s=>st.plays[s.name]).length],['new','✦',Math.min(30,songs.length)],['recent','◷',st.recent.length]];
+    const map={};songs.filter(isMusic).forEach(s=>{const a=artistOf(s);map[a]=(map[a]||0)+1});
+    h='<div style="display:flex;gap:8px;margin-bottom:14px">'
+     +'<button class="big" id="shall" style="margin:0">▶ Shuffle Library</button>'
+     +'<button class="big sec" id="goOnlineBtn" style="margin:0">🌐 Full Online Songs</button>'
+     +'</div>'
+     +'<div class="grid">'+C.map(c=>`<button class="card" data-open="${c[0]}"><span class="ic">${c[1]}</span><span><div class="t">${NAMES[c[0]]}</div><div class="s">${c[2]} songs</div></span></button>`).join('')+'</div>'
+     +chips()
+     +'<div class="bar"><span class="grow">Your Top Artists</span><button class="pill" id="fixart">Save Artists Online</button></div>';
+    h+=Object.keys(map).sort((a,b)=>map[b]-map[a]).slice(0,6).map(a=>`<div class="row"><div class="dot round">${esc(a[0].toUpperCase())}</div><button class="main" data-art="${esc(a)}"><div class="t">${esc(a)}</div><div class="s">Artist · ${map[a]} song${map[a]>1?'s':''}</div></button></div>`).join('');
+  }else if(tab==='folders'&&sel===null){
+    const fm={};songs.forEach(s=>{const k=folderOf(s);fm[k]=(fm[k]||0)+1});
+    h=Object.keys(fm).sort().map(k=>`<div class="row"><div class="dot">📁</div><button class="main" data-open="${esc(k)}"><div class="t">${esc(k)}</div><div class="s">${fm[k]} songs</div></button><button class="more" data-ren="${esc(k)}" aria-label="Rename folder">✎</button></div>`).join('');
+  }else if(tab==='artists'&&sel===null){
+    const map={};songs.filter(isMusic).forEach(s=>{const a=artistOf(s);map[a]=(map[a]||0)+1});
+    h='<div class="bar"><span class="grow">Artists</span><button class="pill acc" id="fixart">Find & Save All Artists</button></div>';
+    h+=Object.keys(map).sort().map(a=>`<div class="row"><div class="dot round">${esc(a[0].toUpperCase())}</div><button class="main" data-open="${esc(a)}"><div class="t">${esc(a)}</div><div class="s">${map[a]} song${map[a]>1?'s':''}</div></button></div>`).join('');
+  }else if(tab==='lists'&&sel===null){
+    h='<div class="bar"><span class="grow">Your Playlists</span><button class="pill" id="impl">⬇ Import</button><button class="pill acc" id="newpl">+ Create</button></div>';
+    const ks=Object.keys(pl);
+    h+=ks.length?ks.map(k=>`<div class="row"><div class="dot">♫</div><button class="main" data-open="${esc(k)}"><div class="t">${esc(k)}</div><div class="s">${pl[k].length} song${pl[k].length!==1?'s':''}</div></button><button class="more" data-del="${esc(k)}" aria-label="Delete playlist">✕</button></div>`).join(''):'<div class="empty">No playlists yet. Create one for Gym, Drive, or Party.</div>';
+    h+=iplHtml();
+  }else{
+    if(sel!==null)h+=`<div class="bar"><button class="back" id="back">‹ Back</button><span class="grow">${esc(NAMES[sel]||String(sel).replace(/^g:[^|]*\|/,''))}</span><button class="pill" id="fixart">Save Artists</button><button class="pill acc" id="playall">▶ Play</button></div>`;
+    if(tab==='songs'&&sel===null)h+='<div class="bar"><span class="grow">All Songs</span><button class="pill acc" id="fixart">Save All Artists</button><button class="pill" id="sortb">Sort: '+sortBy+'</button></div>';
+    const l=currentList();
+    h+=l.length?l.map((s,i)=>`<div class="row ${queue[cur]&&queue[cur].name===s.name?'now':''}">`
+      +`<div class="dot th" style="${s.cov?'background-image:url('+s.cov+')':''}">${s.cov?'':'♪'}</div>`
+      +`<button class="main" data-play="${i}"><div class="t">${esc(s.title)}</div><div class="s">${esc(artistOf(s))}${s.year?' · '+s.year:''}</div></button>`
+      +(artistOf(s)==='Unknown artist'?`<button class="save-meta" data-findone="${i}">+ Artist</button>`:'')
+      +`<button class="heart ${st.likes.includes(s.name)?'on':''}" data-like="${i}" aria-label="Like">${st.likes.includes(s.name)?'♥':'♡'}</button>`
+      +`<button class="more" data-more="${i}" aria-label="More">⋯</button></div>`).join(''):'<div class="empty">Nothing here yet.</div>';
+  }
+  m.innerHTML=h;
+}
+
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;sel=null;q='';render()}};
+
+function toggleLike(s){if(!s)return;const key=s.name||s.id||s.url;const i=st.likes.indexOf(key);i<0?st.likes.unshift(key):st.likes.splice(i,1);save();render();syncHeart()}
+function syncHeart(){const s=queue[cur],key=s&&(s.name||s.id||s.url),on=!!(key&&st.likes.includes(key)),b=$('#phe');b.textContent=on?'♥':'♡';b.classList.toggle('on',on)}
+$('#phe').onclick=()=>toggleLike(queue[cur]);
+
+function close(){const b=$('.sheetbg');if(b)b.remove()}
+function sheet(title,items){
+  close();const d=document.createElement('div');d.className='sheetbg';
+  d.innerHTML='<div class="sheet"><h3>'+esc(title)+'</h3></div>';
+  const s=d.firstChild;
+  items.forEach(it=>{const b=document.createElement('button');b.className='item';b.textContent=it.l;b.onclick=()=>{close();it.f&&it.f()};s.appendChild(b)});
+  d.onclick=e=>{if(e.target===d)close()};document.body.appendChild(d);
+}
+function ask(title,val,cb){
+  close();const d=document.createElement('div');d.className='sheetbg';
+  d.innerHTML='<div class="sheet"><h3>'+esc(title)+'</h3><input id="ti" value="'+esc(val)+'"><button class="ok" id="tok">Save</button></div>';
+  d.onclick=e=>{if(e.target===d)close()};document.body.appendChild(d);
+  const i=$('#ti');i.focus();
+  const go=()=>{const v=i.value.trim();close();cb(v)};
+  $('#tok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()};
+}
+
+function menu(s){
+  const items=[
+    {l:'🌐 Find & Save Artist Details Online',f:()=>lookupSingleSong(s)},
+    {l:'✎ Edit Artist Name Manually',f:()=>ask('Artist for “'+s.title+'”',artistOf(s),n=>{if(n){art[s.name]=n;save();render()}})}
+  ];
+  Object.keys(pl).forEach(k=>{
+    const has=pl[k].includes(s.name);
+    items.push({l:(has?'✓ In ':'+ Add to ')+k+(has?' (tap to remove)':''),f:()=>{pl[k]=has?pl[k].filter(n=>n!==s.name):[...pl[k],s.name];save();render()}});
+  });
+  items.push({l:'+ New Playlist with this song',f:()=>ask('New playlist name','',n=>{if(n){pl[n]=[...(pl[n]||[]),s.name];save();render()}})});
+  items.push({l:'Play Next',f:()=>enq(s,1)},{l:'Add to Queue',f:()=>enq(s,0)});
+  items.push({l:'Move to Folder',f:()=>ask('Folder name',folderOf(s),n=>{if(n){st.folder[s.name]=n;save();render()}})});
+  items.push({l:'Remove from Library',f:()=>{songs=songs.filter(x=>x!==s);queue=queue.filter(x=>x!==s);fdel(s.name);save();saveFastCatalog();render()}});
+  items.push({l:'Close'});
+  sheet(s.title+' — '+artistOf(s),items);
+}
+
+async function playCore(i,list){
+  queue=list.slice();cur=i;const s=queue[i];if(!s)return;
+  $('#pt').textContent=s.title;
+  $('#pa').textContent=artistOf(s)+(s.online?' · Loading full song…':'');
+  const key=s.name||s.id||s.url;
+  st.plays[key]=(st.plays[key]||0)+1;
+  if(s.name)st.recent=[s.name,...st.recent.filter(n=>n!==s.name)].slice(0,30);
+  save();syncHeart();syncCov();setLyr(s);
+  if('mediaSession' in navigator){
+    try{
+      navigator.mediaSession.metadata=new MediaMetadata({
+        title:s.title,
+        artist:artistOf(s),
+        album:s.album||folderOf(s),
+        artwork:s.cov?[{src:s.cov,sizes:'512x512',type:'image/jpeg'}]:[]
+      });
+    }catch(e){}
+  }
+  render();
+
+  if(!s.online){
+    stopYT();
+    const localUrl=await ensurePlayableUrl(s);
+    if(!localUrl){
+      $('#pa').textContent='File missing — tap + Add to re-link';
+      return;
+    }
+    A.src=localUrl;
+    A.play().catch(e=>{
+      if(e&&e.name==='NotAllowedError')$('#pa').textContent='Tap ▶ to start';
+    });
+    return;
+  }
+
+  if(s.sourceType==='FULL_MP3'){
+    stopYT();
+    A.src=s.url;
+    A.play().catch(()=>playViaYouTubeFull(s));
+    return;
+  }
+
+  if(s.sourceType==='FULL_YT'){
+    const directUrl=await resolvePipedAudioUrl(s);
+    if(directUrl){
+      stopYT();
+      A.src=directUrl;
+      A.play().then(()=>{
+        $('#pa').textContent=artistOf(s)+' · Full Song';
+      }).catch(()=>playViaYouTubeFull(s));
+      return;
+    }
+  }
+
+  playViaYouTubeFull(s);
+}
+
+function step(d){
+  if(!queue.length)return;
+  let i=shuf?Math.floor(Math.random()*queue.length):cur+d;
+  if(i>=queue.length){if(rep===1)i=0;else return}
+  if(i<0)i=queue.length-1;
+  play(i,queue);
+}
+$('#pp').onclick=()=>{
+  if(usingYT&&ytReady&&ytPlayer){
+    const stYT=ytPlayer.getPlayerState();
+    stYT===YT.PlayerState.PLAYING?ytPlayer.pauseVideo():ytPlayer.playVideo();
+    return;
+  }
+  if(!A.src){if(songs.length)play(0,songs);return}
+  A.paused?A.play():A.pause();
+};
+$('#next').onclick=()=>step(1);
+$('#prev').onclick=()=>{
+  if(usingYT&&ytReady&&ytPlayer){
+    if(ytPlayer.getCurrentTime()>3)ytPlayer.seekTo(0);
+    else step(-1);
+    return;
+  }
+  if(A.currentTime>3)A.currentTime=0;else step(-1);
+};
+$('#shuf').onclick=e=>{shuf=!shuf;e.currentTarget.classList.toggle('on',shuf)};
+$('#rep').onclick=e=>{rep=(rep+1)%3;e.currentTarget.classList.toggle('on',rep>0);e.currentTarget.textContent=rep===2?'①':'⟲'};
+A.onplay=()=>$('#pp').textContent='❚❚';
+A.onpause=()=>{if(!usingYT)$('#pp').textContent='▶'};
+A.onended=()=>{if(!usingYT){if(rep===2){A.currentTime=0;A.play()}else step(1)}};
+A.ontimeupdate=()=>{if(!usingYT){$('#tc').textContent=fmt(A.currentTime);if(A.duration)$('#seek').value=A.currentTime/A.duration*100}};
+A.onloadedmetadata=()=>{if(!usingYT)$('#td').textContent=fmt(A.duration)};
+$('#seek').oninput=e=>{
+  if(usingYT&&ytReady&&ytPlayer&&ytPlayer.getDuration){
+    const d=ytPlayer.getDuration();
+    if(d>0)ytPlayer.seekTo(e.target.value/100*d,true);
+    return;
+  }
+  if(A.duration)A.currentTime=e.target.value/100*A.duration;
+};
+if('mediaSession' in navigator){try{navigator.mediaSession.setActionHandler('nexttrack',()=>step(1));navigator.mediaSession.setActionHandler('previoustrack',()=>step(-1))}catch(e){}}
+
+const lrcs=[],nk=n=>n.toLowerCase().replace(/\.[^.]+$/,'').replace(/private|mp3|320k/g,'').replace(/[^a-z0-9]/g,'');
+let ly=[],li=-1,sortBy='Title',sleepT=null,si=0;
+function syncCov(){
+  meta();
+  const s=queue[cur];
+  const bg=s&&s.cov?'url('+s.cov+')':'';
+  $('#cov').style.backgroundImage=bg;
+  $('#miniArt').style.backgroundImage=bg;
+  $('#miniArt').textContent=bg?'':'♪';
+}
+function parseLrc(t){return t.split(/\r?\n/).flatMap(line=>{const m=[...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)],x=line.replace(/\[[^\]]*\]/g,'').trim();return m.map(a=>({t:+a[1]*60+ +a[2],x}))}).filter(l=>l.x).sort((a,b)=>a.t-b.t)}
+function setLyr(s){const k=nk(s.name||s.title).slice(0,14),m=lrcs.find(l=>l.k.slice(0,14)===k);ly=m?parseLrc(m.t):[];li=-1;$('#lyr').innerHTML=ly.length?ly.map(l=>'<p>'+esc(l.x)+'</p>').join(''):'<p>No synced lyrics found for this track.</p>'}
+A.addEventListener('timeupdate',()=>{if(!ly.length||usingYT)return;let i=-1;ly.forEach((l,k)=>{if(l.t<=A.currentTime)i=k});if(i!==li){li=i;const ps=$('#lyr').children;[...ps].forEach((p,k)=>p.classList.toggle('on',k===i));if(ps[i])ps[i].scrollIntoView({block:'center',behavior:'smooth'})}});
+function folderOf(s){return st.folder[s.name]||'Unsorted'}
+const isMusic=s=>!['WhatsApp audio','Recordings'].includes(folderOf(s));
+function autoFolder(n){if(/^(AUD|PTT)-\d{8}-WA\d+|whatsapp/i.test(n))return'WhatsApp audio';if(/^(voice|recording|rec|call|vn|new recording|audio[_ ]?record)[ _-]?\d|^\d{8}[_-]\d{6}|call recording/i.test(n))return'Recordings';return null}
+function enq(s,next){if(!queue.length){play(0,[s]);return}if(next)queue.splice(cur+1,0,s);else queue.push(s)}
+$('#npTap').onclick=()=>{if(queue[cur])$('#pl').classList.add('full')};
+$('#miniArt').onclick=()=>{if(queue[cur])$('#pl').classList.add('full')};
+$('#min').onclick=()=>$('#pl').classList.remove('full');
+$('#qb').onclick=()=>{const u=queue.slice(cur+1,cur+26);sheet('Up Next',u.length?u.map((s,k)=>({l:s.title+' · '+artistOf(s),f:()=>play(cur+1+k,queue)})):[{l:'Queue is empty'}])};
+$('#sl').onclick=()=>sheet('Sleep Timer',[15,30,60].map(m=>({l:m+' minutes',f:()=>{clearTimeout(sleepT);sleepT=setTimeout(()=>{A.pause();stopYT();$('#sl').textContent='Sleep'},m*6e4);$('#sl').textContent='Sleep '+m+'m'}})).concat([{l:'Turn off',f:()=>{clearTimeout(sleepT);$('#sl').textContent='Sleep'}}]));
+$('#sp').onclick=e=>{
+  const r=[1,1.25,1.5,2,0.75];si=(si+1)%5;
+  A.defaultPlaybackRate=A.playbackRate=r[si];
+  if(usingYT&&ytReady&&ytPlayer&&ytPlayer.setPlaybackRate)ytPlayer.setPlaybackRate(r[si]);
+  e.currentTarget.textContent=r[si]+'×';
+};
+A.onerror=()=>{
+  const s=queue[cur];if(!s)return;
+  if(s.online){playViaYouTubeFull(s);return}
+  if(!s.tried&&s.file){s.tried=1;$('#pa').textContent='Loading…';const r=new FileReader();r.onload=()=>{A.src=r.result;A.play().catch(()=>{})};r.readAsDataURL(s.file)}
+  else $('#pa').textContent='Cannot play this file';
+};
+A.addEventListener('playing',()=>{const s=queue[cur];if(s&&!usingYT)$('#pa').textContent=artistOf(s)+(s.online?' · Full Song':'')});
+
+function busy(m,showStop=false){
+  $('#busy').classList.toggle('on',!!m);
+  $('#bm').textContent=m||'';
+  $('#stopBusy').style.display=showStop?'inline-block':'none';
+}
+
+let cb=0;const cq=[];
+function qcover(f,so){cq.push([f,so]);pump()}
+function pump(){while(cb<3&&cq.length){const [f,so]=cq.shift();cb++;tags(f).then(t=>{if(t.cov||t.genre||t.year){Object.assign(so,t);if(t.cov)st.cov[so.name]=t.cov;if(t.year)st.yr[so.name]=t.year;if(t.genre)st.gn[so.name]=t.genre;save();saveFastCatalog();clearTimeout(window._r);window._r=setTimeout(()=>{render();syncCov()},400)}}).finally(()=>{cb--;busy(cq.length?'Reading covers… '+cq.length+' left':'');pump()})}}
+
+async function tags(f){const o={};try{const h=new Uint8Array(await f.slice(0,10).arrayBuffer());if(String.fromCharCode(h[0],h[1],h[2])!=='ID3')return o;const n=(h[6]<<21)|(h[7]<<14)|(h[8]<<7)|h[9],v=h[3],d=new Uint8Array(await f.slice(10,10+n).arrayBuffer());let p=0;const tx=r=>{try{return new TextDecoder(['windows-1252','utf-16','utf-16be','utf-8'][r[0]]||'utf-8').decode(r.subarray(1)).replace(/\0/g,'').trim()}catch(x){return''}};
+while(p+10<d.length){const id=String.fromCharCode(d[p],d[p+1],d[p+2],d[p+3]);const z=v===4?(d[p+4]<<21)|(d[p+5]<<14)|(d[p+6]<<7)|d[p+7]:((d[p+4]<<24)|(d[p+5]<<16)|(d[p+6]<<8)|d[p+7])>>>0;if(!z||!/^[A-Z0-9]{4}$/.test(id))break;const r=d.subarray(p+10,p+10+z);
+if(id==='TCON')o.genre=tx(r).replace(/\(\d+\)/g,'').trim();else if(id==='TDRC'||id==='TYER')o.year=(tx(r).match(/\d{4}/)||[])[0];
+else if(id==='APIC'){const e=r[0];let i=1;while(r[i])i++;i+=2;if(e===0||e===3){while(r[i])i++;i++}else{while(r[i]||r[i+1])i+=2;i+=2}o.cov=URL.createObjectURL(new Blob([r.subarray(i)],{type:'image/jpeg'}))}
+p+=10+z}}catch(x){}return o}
+
+const TY=[['Devotional',/bhajan|aarti|\barti\b|mantra|chalisa|devotional|kirtan|gurbani|shabad|waheguru|satnam|\bram\b|shree|shri\b|krishna|\bshiv|hanuman|ganesh|durga|\bmata\b|\bsai\b|\bom\b|\bjai\b/i],['Hip-Hop & Rap',/hip.?hop|\brap\b|rapper|drill|honey singh|yo yo|badshah|raftaar|divine|emiway|sidhu|moose|karan aujla|bohemia|\bmc\b/i],['Punjabi',/punjabi|diljit|sidhu|moose|honey singh|karan aujla|ap dhillon|amrit maan|gurdas|babbu|jazzy b|sharry/i],['Bollywood',/bollywood|arijit|atif aslam|shreya|neha kakkar|sonu nigam|kumar sanu|lata|kishore|\brafi\b|alka yagnik|udit|sunidhi|jubin|armaan malik/i],['Party',/party|\bdj\b|remix|club|dance|nachle|bottle|disco/i],['Romantic',/love|ishq|pyar|romantic|\bdil\b|mohabbat|tum hi/i],['Sad',/\bsad\b|dard|judai|bewafa|broken|toota/i]];
+function groups(){const g={Types:{},Decades:{},Genres:{},Years:{}};songs.filter(isMusic).forEach(s=>{const t=[s.title,artistOf(s),s.genre||''].join(' ');TY.forEach(([n,r])=>{if(r.test(t))(g.Types[n]=g.Types[n]||[]).push(s)});if(s.genre)(g.Genres[s.genre]=g.Genres[s.genre]||[]).push(s);const y=s.year||(s.title.match(/\b(19[5-9]\d|20[0-2]\d)\b/)||[])[1];if(y){(g.Years[y]=g.Years[y]||[]).push(s);const yy=+y,dn=yy<2000?String(yy).slice(2,3)+'0s':Math.floor(yy/10)*10+'s';(g.Decades[dn]=g.Decades[dn]||[]).push(s)}});return g}
+function chips(){const g=groups();return Object.keys(g).map(k=>{const ks=Object.keys(g[k]).sort(k==='Years'?(a,b)=>b-a:k==='Decades'?(a,b)=>{const f=n=>{const v=parseInt(n);return v<50?2000+v:v<100?1900+v:v};return f(b)-f(a)}:undefined);if(!ks.length)return'';return '<div class="bar"><span class="grow">'+({Types:'Made For You',Decades:'By Decade',Genres:'By Genre',Years:'By Year'})[k]+'</span></div><div class="chips">'+ks.map(n=>`<button class="chip" data-open="g:${k}|${esc(n)}">${esc(n)}<small>${g[k][n].length} songs</small></button>`).join('')+'</div>'}).join('')}
+function meta(){const s=queue[cur];if(!s||!('mediaSession' in navigator))return;try{navigator.mediaSession.metadata=new MediaMetadata({title:s.title,artist:artistOf(s),album:s.album||folderOf(s),artwork:s.cov?[{src:s.cov,sizes:'512x512',type:'image/jpeg'}]:(s.ytId?[{src:'https://i.ytimg.com/vi/'+s.ytId+'/hqdefault.jpg',sizes:'480x360',type:'image/jpeg'}]:[])})}catch(e){}}
+if('mediaSession' in navigator){const m=navigator.mediaSession,set=(a,f)=>{try{m.setActionHandler(a,f)}catch(e){}};set('play',()=>A.play());set('pause',()=>A.pause());set('seekbackward',()=>{A.currentTime=Math.max(0,A.currentTime-10)});set('seekforward',()=>{A.currentTime+=10});set('seekto',d=>{A.currentTime=d.seekTime});
+A.addEventListener('play',()=>{m.playbackState='playing'});A.addEventListener('pause',()=>{m.playbackState='paused'});
+A.addEventListener('timeupdate',()=>{try{if(A.duration)m.setPositionState({duration:A.duration,position:A.currentTime,playbackRate:A.playbackRate})}catch(e){}})}
+let want=false;
+A.addEventListener('play',()=>{want=true});
+A.addEventListener('pause',()=>{if(!document.hidden)want=false});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(want&&A.paused)A.play().catch(()=>{})}else want=!A.paused});
+
+
+// ===== BACKGROUND PLAY + LOCK SCREEN CONTROLS (v10) =====
+// Silent keep-alive audio holds the media session open while the YouTube engine plays,
+// so the lock screen / notification shade shows song name + Play, Pause, Next, Prev.
+const KA=new Audio('data:audio/wav;base64,UklGRuRdAABXQVZFZm10IBAAAAABAAEA0AcAANAHAAABAAgAZGF0YcBdAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgIA=');KA.loop=true;KA.preload='auto';
+let wantYT=false;
+function ytMS(state){
+  if(!('mediaSession' in navigator))return;
+  try{navigator.mediaSession.playbackState=state;
+    if(state==='playing'){wantYT=true;KA.play().catch(()=>{})}
+    else if(usingYT){wantYT=false}
+    meta();
+  }catch(e){}
+  try{if(window.mcPush)mcPush()}catch(e){}
+}
+(function(){
+  if(!('mediaSession' in navigator))return;
+  const m=navigator.mediaSession,set=(a,f)=>{try{m.setActionHandler(a,f)}catch(e){}};
+  const yt=()=>usingYT&&ytReady&&ytPlayer&&ytPlayer.getPlayerState;
+  set('play',()=>{if(yt()){wantYT=true;KA.play().catch(()=>{});ytPlayer.playVideo()}else A.play()});
+  set('pause',()=>{if(yt()){wantYT=false;ytPlayer.pauseVideo()}else A.pause()});
+  set('nexttrack',()=>step(1));
+  set('previoustrack',()=>step(-1));
+  set('seekbackward',()=>{if(yt())ytPlayer.seekTo(Math.max(0,ytPlayer.getCurrentTime()-10),true);else A.currentTime=Math.max(0,A.currentTime-10)});
+  set('seekforward',()=>{if(yt())ytPlayer.seekTo(ytPlayer.getCurrentTime()+10,true);else A.currentTime+=10});
+  set('seekto',d=>{if(yt())ytPlayer.seekTo(d.seekTime,true);else A.currentTime=d.seekTime});
+  setInterval(()=>{try{
+    if(yt()&&ytPlayer.getDuration&&ytPlayer.getDuration()>0)m.setPositionState({duration:ytPlayer.getDuration(),position:Math.min(ytPlayer.getCurrentTime(),ytPlayer.getDuration()),playbackRate:1});
+  }catch(e){}},1000);
+  // If the phone pauses the YouTube engine on lock/background, nudge it back to playing.
+  const nudge=()=>{if(usingYT&&wantYT&&ytReady&&ytPlayer&&ytPlayer.getPlayerState&&ytPlayer.getPlayerState()!==1){try{KA.play().catch(()=>{});ytPlayer.playVideo()}catch(e){}}};
+  document.addEventListener('visibilitychange',()=>{setTimeout(nudge,300);setTimeout(nudge,1500)});
+  setInterval(()=>{if(document.hidden)nudge()},3000);
+})();
+
+// ===== NATIVE ANDROID NOTIFICATION (APK builds, v11) =====
+// Works when the app is wrapped with Cordova/Capacitor + cordova-plugin-music-controls2.
+// In a normal browser the plugin is absent and this block does nothing.
+(function(){
+  let subscribed=false,lastKey='';
+  const MC=()=>window.cordova&&cordova.plugins&&cordova.plugins.MusicControls;
+  const isPlaying=()=>usingYT?!!(ytReady&&ytPlayer&&ytPlayer.getPlayerState&&ytPlayer.getPlayerState()===1):!A.paused;
+  const pauseNow=()=>{if(usingYT&&ytReady&&ytPlayer){wantYT=false;ytPlayer.pauseVideo()}else A.pause()};
+  const playNow=()=>{if(usingYT&&ytReady&&ytPlayer){wantYT=true;try{KA.play().catch(()=>{})}catch(e){}ytPlayer.playVideo()}else A.play().catch(()=>{})};
+  function onAction(raw){
+    let m='';try{m=JSON.parse(raw).message}catch(e){m=String(raw)}
+    if(m==='music-controls-next')step(1);
+    else if(m==='music-controls-previous')step(-1);
+    else if(m==='music-controls-pause'||m==='music-controls-headset-unplugged')pauseNow();
+    else if(m==='music-controls-play'||m==='music-controls-media-button-play')playNow();
+    else if(m==='music-controls-toggle-play-pause'||m==='music-controls-media-button')(isPlaying()?pauseNow():playNow());
+    else if(m==='music-controls-media-button-next')step(1);
+    else if(m==='music-controls-media-button-previous')step(-1);
+    else if(m==='music-controls-destroy'){pauseNow();lastKey=''}
+  }
+  window.mcPush=function(){
+    const mc=MC();if(!mc)return;const s=queue[cur];if(!s)return;
+    const key=cur+'|'+(s.name||s.id||s.url||s.title);
+    if(key!==lastKey){
+      lastKey=key;
+      let cover=s.cov&&!/^blob:/.test(s.cov)?s.cov:(s.ytId?'https://i.ytimg.com/vi/'+s.ytId+'/hqdefault.jpg':'');
+      mc.create({track:s.title,artist:artistOf(s),album:s.album||folderOf(s),cover:cover,isPlaying:isPlaying(),dismissable:false,hasPrev:true,hasNext:true,hasClose:true,ticker:'Now playing: '+s.title},()=>{},()=>{});
+      if(!subscribed){subscribed=true;mc.subscribe(onAction)}
+      mc.listen();
+    }else{try{mc.updateIsPlaying(isPlaying())}catch(e){}}
+  };
+  ['play','pause','playing','loadedmetadata'].forEach(ev=>A.addEventListener(ev,()=>{try{mcPush()}catch(e){}}));
+  document.addEventListener('deviceready',()=>{try{cordova.plugins.backgroundMode.enable();cordova.plugins.backgroundMode.disableWebViewOptimizations()}catch(e){}},false);
+})();
+
+// ===== iOS / SAFARI MODE (v13) =====
+const IS_IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+if(IS_IOS){
+  // YouTube's player is paused by iOS in the background, so only keep results with a real audio URL.
+  const _ff=fetchFullOnlineSongs;
+  fetchFullOnlineSongs=async function(q){const r=await _ff(q);return r.filter(x=>x.url)};
+  // Unlock audio on the first tap so later songs can start and keep the lock-screen session.
+  const unlock=()=>{try{KA.play().then(()=>KA.pause()).catch(()=>{})}catch(e){}document.removeEventListener('touchend',unlock,true);document.removeEventListener('click',unlock,true)};
+  document.addEventListener('touchend',unlock,true);document.addEventListener('click',unlock,true);
+}
+
+// ===== IMPORT PLAYLISTS (v14) =====
+let ipl={};try{ipl=JSON.parse(localStorage.getItem('ipl')||'{}')}catch(e){ipl={}}
+function saveIpl(){try{localStorage.setItem('ipl',JSON.stringify(ipl))}catch(e){}}
+function iplHtml(){
+  const ks=Object.keys(ipl);if(!ks.length)return'';
+  return '<div class="bar"><span class="grow">Imported playlists</span></div>'+ks.map(k=>`<div class="row"><div class="dot">⬇</div><button class="main" data-ipl="${esc(k)}"><div class="t">${esc(k)}</div><div class="s">${ipl[k].length} song${ipl[k].length!==1?'s':''} · plays online</div></button><button class="more" data-ipldel="${esc(k)}" aria-label="Delete imported playlist">✕</button></div>`).join('');
+}
+const iplStubs=k=>ipl[k].map(t=>({title:t.title,artist:t.artist||'',online:true,stub:true,id:'ipl|'+t.title+'|'+(t.artist||'')}));
+async function resolveStub(s){
+  if(s._r)return s._r;
+  try{
+    const r=await fetchFullOnlineSongs((s.title+' '+s.artist).trim());
+    const f=r&&r[0];
+    if(f){s._r=Object.assign({},f,{title:f.title||s.title,artist:f.artist||s.artist});return s._r}
+  }catch(e){}
+  return null;
+}
+async function play(i,list){
+  const s=list[i];
+  if(s&&s.stub){
+    $('#pt').textContent=s.title;$('#pa').textContent=(s.artist||'')+' · Finding song…';
+    const r=await resolveStub(s);
+    if(!r){if(i+1<list.length)return play(i+1,list);$('#pa').textContent='Song not found online';return}
+    list=list.slice();list[i]=r;
+  }
+  const out=playCore(i,list);
+  const n=list[i+1];if(n&&n.stub)resolveStub(n);
+  return out;
+}
+function parseLines(t){
+  return t.split(/\r?\n/).map(l=>l.replace(/^\s*\d+\s*[.)\-]\s+/,'').trim()).filter(Boolean).map(l=>{
+    const m=l.split(/\s+[-–—]\s+/);
+    return m.length>1?{title:m[0].trim(),artist:m.slice(1).join(' ').trim()}:{title:l,artist:''};
+  }).slice(0,300);
+}
+function importUI(){
+  close();const d=document.createElement('div');d.className='sheetbg';
+  const fs='width:100%;background:inherit;color:inherit;border:1px solid #888;border-radius:10px;padding:10px;font:inherit;margin-bottom:8px';
+  d.innerHTML='<div class="sheet"><h3>Import playlist</h3><div class="s" style="margin:0 0 8px">Paste a Spotify or YouTube playlist link, or song names (one per line, like “Song - Artist”).</div><textarea id="imt" rows="6" style="'+fs+'" placeholder="https://open.spotify.com/playlist/…"></textarea><input id="imn" style="'+fs+'" placeholder="Playlist name (optional)"><div id="imm" class="s" style="min-height:1.3em;margin-bottom:8px" role="status"></div><button class="ok" id="imgo">Import and save</button></div>';
+  d.onclick=e=>{if(e.target===d)close()};document.body.appendChild(d);
+  $('#imt').focus();
+  $('#imgo').onclick=async()=>{
+    const txt=$('#imt').value.trim(),msg=$('#imm');let name=$('#imn').value.trim(),tr=[];
+    if(!txt){msg.textContent='Paste a link or song names first.';return}
+    if(/^https?:\/\/\S+$/.test(txt)){
+      msg.textContent='Reading playlist…';
+      try{
+        const r=await fetch('/api/playlist?url='+encodeURIComponent(txt));
+        if(!r.ok&&r.status!==400&&r.status!==422&&r.status!==502)throw new Error('server not available');
+        const j=await r.json();if(j.error)throw new Error(j.error);
+        tr=j.tracks||[];name=name||j.name||'';
+      }catch(e){msg.textContent='Could not read that link ('+(/server|Unsupported|private|found/i.test(e.message)?e.message:'server not available')+'). Paste the song names instead.';return}
+    }else tr=parseLines(txt);
+    if(!tr.length){msg.textContent='No songs found.';return}
+    name=name||('Imported '+new Date().toLocaleDateString());
+    let k=name,n=2;while(ipl[k]||pl[k])k=name+' ('+(n++)+')';
+    ipl[k]=tr;saveIpl();close();render();
+  };
+}
+function iplSheet(k){
+  if(!ipl[k])return;
+  sheet(k+' · '+ipl[k].length+' songs',[
+    {l:'▶ Play all',f:()=>play(0,iplStubs(k))},
+    {l:'🔀 Shuffle play',f:()=>{const L=iplStubs(k).sort(()=>Math.random()-.5);play(0,L)}},
+    {l:'Show songs',f:()=>sheet(k,ipl[k].slice(0,200).map((t,i)=>({l:(i+1)+'. '+t.title+(t.artist?' — '+t.artist:''),f:()=>play(i,iplStubs(k))})))},
+    {l:'Rename',f:()=>ask('Rename playlist',k,n=>{if(n&&!ipl[n]&&!pl[n]){ipl[n]=ipl[k];delete ipl[k];saveIpl();render()}})},
+    {l:'Delete',f:()=>{delete ipl[k];saveIpl();render()}},
+    {l:'Cancel'}]);
+}
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest)return;
+  if(t.closest('#impl')){importUI();return}
+  const o=t.closest('[data-ipl]');if(o){iplSheet(o.dataset.ipl);return}
+  const x=t.closest('[data-ipldel]');if(x){const k=x.dataset.ipldel;sheet('Delete “'+k+'”?',[{l:'Delete imported playlist',f:()=>{delete ipl[k];saveIpl();render()}},{l:'Cancel'}])}
+});
+
+// ===== ARTIST SEARCH + PLAY ALL (v15) =====
+async function saavnArtists(q){
+  for(const b of SAAVN_MIRRORS.slice(0,3)){
+    try{
+      const res=await fetchWithTimeout(b+'/search/artists?query='+encodeURIComponent(q)+'&limit=10',4000);
+      if(!res.ok)continue;
+      const j=await res.json();
+      const L=(j.data&&j.data.results)||j.results||[];
+      const out=L.map(a=>{
+        const im=a.image;let c='';
+        if(Array.isArray(im)&&im.length)c=im[im.length-1].url||im[im.length-1].link||'';
+        else if(typeof im==='string')c=im;
+        return{name:decodeHtml(a.name||a.title||''),cov:c.replace('http://','https://')};
+      }).filter(a=>a.name);
+      if(out.length)return out;
+    }catch(e){}
+  }
+  return[];
+}
+function mergeArtists(sa,songsR,q){
+  const seen=new Set(),out=[];
+  const add=(name,cov)=>{const k=name.toLowerCase().trim();if(!k||seen.has(k))return;seen.add(k);out.push({name:name.trim(),cov:cov||''})};
+  (sa||[]).forEach(a=>add(a.name,a.cov));
+  const cnt={},cv={};
+  (songsR||[]).forEach(x=>String(x.artist||'').split(/\s*(?:,|&|\bfeat\.?|\bft\.?|\bx\b)\s*/i).forEach(n=>{n=n.trim();if(n.length>1){cnt[n]=(cnt[n]||0)+1;if(!cv[n]&&x.cov)cv[n]=x.cov}}));
+  const ql=q.toLowerCase();
+  Object.keys(cnt).sort((a,b)=>(+b.toLowerCase().includes(ql)-+a.toLowerCase().includes(ql))||cnt[b]-cnt[a]).slice(0,8).forEach(n=>add(n,cv[n]));
+  return out.slice(0,12);
+}
+function artistsHtml(ar){
+  if(!ar||!ar.length)return'';
+  return '<div class="bar"><span class="grow">Artists ('+ar.length+')</span></div>'+ar.map(a=>`<div class="row"><div class="dot round th" style="${a.cov?'background-image:url('+esc(a.cov)+');background-size:cover':''}">${a.cov?'':esc(a.name[0].toUpperCase())}</div><button class="main" data-onlart="${esc(a.name)}"><div class="t">${esc(a.name)}</div><div class="s">Artist · tap to play all songs</div></button></div>`).join('');
+}
+async function playArtist(name){
+  $('#pt').textContent=name;$('#pa').textContent='Finding all songs by this artist…';
+  const first=name.toLowerCase().split(/\s+/)[0];
+  const isBy=x=>String(x.artist||'').toLowerCase().includes(first);
+  let all=[];const ids=new Set();
+  const addAll=r=>(r||[]).forEach(x=>{const k=((x.title||'')+'|'+(x.artist||'')).toLowerCase().replace(/\s+/g,' ');if(k&&!ids.has(k)){ids.add(k);all.push(x)}});
+  try{addAll(await fetchFullOnlineSongs(name))}catch(e){}
+  let by=all.filter(isBy);
+  if(by.length<8){
+    for(const extra of [name+' songs',name+' hits',name+' best of']){
+      try{addAll(await fetchFullOnlineSongs(extra))}catch(e){}
+      by=all.filter(isBy);if(by.length>=15)break;
+    }
+  }
+  const list=(by.length?by:all).slice(0,60);
+  if(!list.length){$('#pa').textContent='No songs found for this artist';return}
+  play(0,list);
+}
+document.addEventListener('click',e=>{
+  const t=e.target;if(!t.closest)return;
+  const a=t.closest('[data-onlart]');if(a)playArtist(a.dataset.onlart);
+});
+
+// DJ Player (loads BOTH lazy offline library and full online songs)
+const dk=[0,1].map(()=>({a:new Audio(),t:'Empty deck',v:1,bpm:0,off:0,lp:false,ls:0,le:0,taps:[]}));let cx=0.5,mixT=null;
+function dvol(){const h=Math.PI/2,c=x=>Math.max(0,Math.min(1,x));dk[0].a.volume=c(dk[0].v*Math.cos(cx*h));dk[1].a.volume=c(dk[1].v*Math.sin(cx*h))}
+dk.forEach((d,i)=>{d.a.onplay=()=>{A.pause();stopYT();if(tab==='dj')render()};d.a.onpause=()=>{if(tab==='dj')render()};d.a.onended=()=>{if(tab==='dj')render()};d.a.ontimeupdate=()=>{const e=$('#ds'+i);if(e&&d.a.duration)e.value=d.a.currentTime/d.a.duration*100}});
+A.addEventListener('play',()=>dk.forEach(d=>d.a.pause()));
+
+function deckHTML(i){
+  const d=dk[i],r=d.a.playbackRate;
+  return '<div class="card2"><div class="s" style="color:var(--acc);font-weight:700">DECK '+'AB'[i]+'</div><div class="t">'+esc(d.t)+'</div>'
+   +'<div class="bar"><button class="pill acc" data-dl="'+i+'">Load Offline / Online</button><button class="pill" data-dp="'+i+'">'+(d.a.paused?'▶ Play':'❚❚ Pause')+'</button><button class="pill" data-dc="'+i+'">Cue</button></div>'
+   +'<input type="range" class="seek" id="ds'+i+'" data-ds="'+i+'" min="0" max="100" step="0.1" value="'+(d.a.duration?d.a.currentTime/d.a.duration*100:0)+'" aria-label="Seek">'
+   +'<div class="s">Volume</div><input type="range" class="seek" data-dv="'+i+'" min="0" max="1" step="0.01" value="'+d.v+'" aria-label="Volume">'
+   +'<div class="s" id="dsl'+i+'">Tempo '+r.toFixed(2)+'x</div><input type="range" class="seek" data-dsp="'+i+'" min="0.75" max="1.25" step="0.01" value="'+r+'" aria-label="Speed">'
+   +'<div class="s" id="bt'+i+'">'+beatTxt(i)+'</div>'
+   +'<div class="bar" style="flex-wrap:wrap"><button class="pill" data-dt="'+i+'">Tap BPM</button><button class="pill" data-db="'+i+'">Beat 1</button><button class="pill" data-di="'+i+'">In</button><button class="pill" data-do="'+i+'">Out</button><button class="pill" data-dlo="'+i+'">'+(d.lp?'Loop Off':'Loop On')+'</button><button class="pill" data-dn="'+i+'-1">1B</button><button class="pill" data-dn="'+i+'-2">2B</button><button class="pill" data-dn="'+i+'-4">4B</button></div></div>';
+}
+function djHTML(){
+  dvol();
+  return '<div class="bar"><span class="grow" style="font-size:20px">DJ Mixer</span></div>'
+   +'<div class="note">Load local tracks or full online songs onto Deck A and Deck B to beatmatch and crossfade.</div>'
+   +deckHTML(0)
+   +'<div class="card2"><div class="s">Crossfader: A ◀ ▶ B</div><input type="range" class="seek" id="cross" min="0" max="1" step="0.01" value="'+cx+'" aria-label="Crossfader"><button class="big" id="amix" style="margin:10px 0 0">Auto-Mix A → B (8s)</button></div>'
+   +deckHTML(1);
+}
+
+function openDeckPicker(deckIdx){
+  close();
+  const d=document.createElement('div');
+  d.className='sheetbg';
+  d.innerHTML='<div class="sheet" style="height:84%"><h3>Load onto Deck '+'AB'[deckIdx]+'</h3><input id="djq" placeholder="Search offline library or full online songs..."><div id="djlist"></div><button class="ok" id="djclose">Close</button></div>';
+  d.onclick=e=>{if(e.target===d)close()};
+  document.body.appendChild(d);
+  $('#djclose').onclick=close;
+  const inp=$('#djq'),box=$('#djlist');
+  let djt=null;
+
+  const loadTrack=async(item,isLocal)=>{
+    const deck=dk[deckIdx];
+    if(isLocal){
+      deck.t='Loading: '+item.title+'…';
+      close();render();
+      const u=await ensurePlayableUrl(item);
+      if(u){
+        deck.a.src=u;
+        deck.t=item.title+' · '+artistOf(item);
+        deck.a.playbackRate=1;
+        deck.bpm=0;deck.lp=false;
+      }else{
+        deck.t='Empty deck';
+      }
+      render();
+      return;
+    }
+    deck.t='Loading full track: '+item.title+'…';
+    close();render();
+    let streamUrl=item.url;
+    if(!streamUrl&&item.ytId)streamUrl=await resolvePipedAudioUrl(item);
+    if(!streamUrl){
+      const saavn=await searchSaavnFull(`${item.title} ${item.artist}`);
+      if(saavn.length)streamUrl=saavn[0].url;
+    }
+    if(streamUrl){
+      deck.a.src=streamUrl;
+      deck.t=item.title+' · '+item.artist+' (Full Online)';
+      deck.a.playbackRate=1;
+      deck.bpm=0;deck.lp=false;
+      render();
+    }else{
+      deck.t='Empty deck';
+      render();
+      sheet('Direct audio blocked by host',[{l:'This track can be played in the main player via Search.'}]);
+    }
+  };
+
+  const renderLocal=(term)=>{
+    const loc=songs.filter(isMusic).filter(matchQ(term)).slice(0,30);
+    let html='<div class="note">Offline Library ('+loc.length+')</div>';
+    html+=loc.map((s,idx)=>`<button class="item" data-loc="${idx}">${esc(s.title)} · <span style="color:var(--mute)">${esc(artistOf(s))}</span></button>`).join('');
+    html+='<div id="djonline"></div>';
+    box.innerHTML=html;
+    box.querySelectorAll('[data-loc]').forEach(b=>b.onclick=()=>loadTrack(loc[+b.dataset.loc],true));
+  };
+
+  const searchOnlineForDeck=async(term)=>{
+    const onBox=$('#djonline');
+    if(!onBox)return;
+    if(term.trim().length<2){onBox.innerHTML='<div class="note">Type 2+ letters above to load full online songs onto this deck.</div>';return}
+    onBox.innerHTML='<div class="note">Searching full online songs…</div>';
+    try{
+      const res=await fetchFullOnlineSongs(term);
+      if(!$('#djonline'))return;
+      $('#djonline').innerHTML='<div class="note">Full Online Songs ('+res.length+')</div>'
+        +res.slice(0,25).map((r,idx)=>`<button class="item" data-onl="${idx}"><span class="badge full">FULL</span>${esc(r.title)} · <span style="color:var(--mute)">${esc(r.artist)}</span></button>`).join('');
+      $('#djonline').querySelectorAll('[data-onl]').forEach(b=>b.onclick=()=>loadTrack(res[+b.dataset.onl],false));
+    }catch(e){
+      if($('#djonline'))$('#djonline').innerHTML='<div class="note">Online search unavailable.</div>';
+    }
+  };
+
+  renderLocal('');
+  searchOnlineForDeck('');
+  inp.focus();
+  inp.oninput=()=>{
+    const v=inp.value;
+    renderLocal(v);
+    clearTimeout(djt);
+    djt=setTimeout(()=>searchOnlineForDeck(v),450);
+  };
+}
+
+function beatTxt(i){const d=dk[i];if(!d.bpm)return'BPM: tap along to beat';const b=Math.max(0,Math.floor((d.a.currentTime-d.off)*d.bpm/60))%4+1;return'BPM '+d.bpm.toFixed(1)+' · Beat '+b+'/4'+(d.lp?' · Looping':'')}
+setInterval(()=>dk.forEach((d,i)=>{if(d.lp&&d.le>d.ls&&d.a.currentTime>=d.le)d.a.currentTime=d.ls;const e=$('#bt'+i);if(e&&tab==='dj')e.textContent=beatTxt(i)}),60);
+
+// Search & Online Metadata Helpers
+function yearOf(s){return +(s.year||(s.title.match(/\b(19[5-9]\d|20[0-2]\d)\b/)||[])[1]||0)}
+function parseQ(q){q=q.toLowerCase().trim();let from=0,to=0,m;
+ if(m=q.match(/\b(19|20)(\d0)s?\b/)){from=+(m[1]+m[2]);to=from+9}
+ else if(m=q.match(/\b([5-9]0|00|10|20)(s\b|\s+(songs?|hits?)\b)/)){const n=+m[1];from=n>=50?1900+n:2000+n;to=from+9}
+ else if(m=q.match(/\b(19[5-9]\d|20[0-2]\d)\b/)){from=to=+m[1]}
+ const rest=q.replace(/\b(19|20)\d{2}s?\b|\b([5-9]0|00|10|20)(s\b|\s+(songs?|hits?)\b)|\bsongs?\b|\bhits?\b/g,' ').replace(/\s+/g,' ').trim();return{from,to,rest}}
+function matchQ(q){const p=parseQ(q);return s=>{const t=(s.title+' '+artistOf(s)+' '+(s.genre||'')).toLowerCase();if(p.rest&&!t.includes(p.rest))return false;if(p.from){const y=yearOf(s);return y>=p.from&&y<=p.to}return true}}
+function jsonp(url){return new Promise((ok,no)=>{const cb='jp'+Math.random().toString(36).slice(2),s=document.createElement('script');const clean=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{clean();no(new Error('timeout'))},8000);window[cb]=d=>{clean();ok(d)};s.onerror=()=>{clean();no(new Error('blocked'))};s.src=url+'&callback='+cb;document.head.appendChild(s)})}
+
+function localRes(){
+  const l=gq.trim()?songs.filter(isMusic).filter(matchQ(gq)).slice(0,40):[];
+  window._lr=l;
+  const e=$('#gl');
+  if(e){
+    e.innerHTML=(l.length?'<div class="bar"><span class="grow">In Your Library ('+l.length+')</span></div>':'')
+      +l.map((s,i)=>`<div class="row"><div class="dot th" style="${s.cov?'background-image:url('+s.cov+')':''}">${s.cov?'':'♪'}</div><button class="main" data-sp="${i}"><div class="t">${esc(s.title)}</div><div class="s"><span class="badge">LOCAL</span>${esc(artistOf(s))}</div></button></div>`).join('');
+  }
+}
+
+async function onlineRes(){
+  const q=gq.trim(),el=$('#go');if(!el)return;
+  if(q.length<2){el.innerHTML='';return}
+  const my=++gseq;
+  if(q===window._oq&&window._oh){el.innerHTML=window._oh;return}
+  el.innerHTML='<div class="busy on"><span class="spin"></span><span class="grow">Finding full online songs…</span></div>';
+  try{
+    const [r,sa]=await Promise.all([fetchFullOnlineSongs(q),saavnArtists(q)]);
+    if(my!==gseq||!$('#go'))return;
+    window._or=r;window._oq=q;
+    const ar=mergeArtists(sa,r,q);
+    $('#go').innerHTML=artistsHtml(ar)+'<div class="bar"><span class="grow">Full Online Songs ('+r.length+')</span></div>'
+      +r.map((x,i)=>`<div class="row">`
+        +`<div class="dot th" style="${x.cov?'background-image:url('+x.cov+')':''}">${x.cov?'':'♪'}</div>`
+        +`<button class="main" data-op="${i}"><div class="t">${esc(x.title)}</div><div class="s"><span class="badge full">FULL SONG</span>${esc(x.artist)}${x.year?' · '+x.year:''}${x.duration?' · '+fmt(x.duration):''}</div></button>`
+        +(songs.length?`<button class="save-meta" data-apply-onl="${i}" title="Save artist details to a local song">Save Artist</button>`:'')
+        +`</div>`).join('');
+    window._oh=$('#go').innerHTML;
+  }catch(e){
+    if(my===gseq&&$('#go'))$('#go').innerHTML='<div class="note">Online search unavailable. Check internet connection.</div>';
+  }
+}
+
+function applyOnlineMetadataToLocal(onlineItem){
+  const clean=cleanTitleForSearch(onlineItem.title).toLowerCase();
+  const matches=songs.filter(s=>s.title.toLowerCase().includes(clean.slice(0,6))||clean.includes(cleanTitleForSearch(s.title).toLowerCase().slice(0,6)));
+  const pool=matches.length?matches:songs.slice(0,40);
+  if(!pool.length){sheet('No local songs',[{l:'Add local songs first to save artist details to them.'}]);return}
+  const choices=pool.map(s=>({
+    l:`Save "${onlineItem.artist}" → ${s.title}`,
+    f:()=>{
+      art[s.name]=onlineItem.artist;
+      if(onlineItem.year){s.year=onlineItem.year;st.yr[s.name]=s.year}
+      if(onlineItem.genre){s.genre=onlineItem.genre;st.gn[s.name]=s.genre}
+      if(onlineItem.cov){s.cov=onlineItem.cov;st.cov[s.name]=s.cov}
+      save();saveFastCatalog();render();
+      sheet('Artist Saved',[{l:`Updated "${s.title}" with artist: ${onlineItem.artist}`}]);
+    }
+  }));
+  choices.push({l:'Cancel'});
+  sheet(`Apply "${onlineItem.artist}" to which local song?`,choices);
+}
+
+async function lookupSingleSong(s){
+  busy('Finding artist details for “'+s.title+'”…');
+  try{
+    const clean=cleanTitleForSearch(s.title);
+    const res=await fetchFullOnlineSongs(clean);
+    busy('');
+    if(!res.length){sheet('No match found',[{l:'Could not find online details for “'+clean+'”.'}]);return}
+    const choices=res.slice(0,6).map(r=>({
+      l:`✓ Save: ${r.artist} — ${r.title}${r.year?' ('+r.year+')':''}`,
+      f:()=>{
+        art[s.name]=r.artist;
+        if(r.year){s.year=r.year;st.yr[s.name]=s.year}
+        if(r.genre){s.genre=r.genre;st.gn[s.name]=s.genre}
+        if(r.cov&&!s.cov){s.cov=r.cov;st.cov[s.name]=s.cov}
+        save();saveFastCatalog();render();syncCov();
+      }
+    }));
+    choices.push({l:'Cancel'});
+    sheet('Tap to save artist & details to song',choices);
+  }catch(e){
+    busy('');
+    sheet('Lookup failed',[{l:'Check your internet connection.'}]);
+  }
+}
+
+async function fixArtists(){
+  const pool=(tab==='lists'&&sel!==null)?currentList():songs.filter(isMusic);
+  const todo=pool.filter(s=>artistOf(s)==='Unknown artist'||!yearOf(s)||!s.cov);
+  if(!todo.length){sheet('Library Updated',[{l:'All songs already have artist details saved!'}]);return}
+  stopScan=false;
+  let updated=0,k=0;
+  for(const s of todo){
+    if(stopScan)break;
+    busy('Saving artist details… '+(++k)+'/'+todo.length,true);
+    try{
+      const clean=cleanTitleForSearch(s.title);
+      const query=artistOf(s)!=='Unknown artist'?clean+' '+artistOf(s):clean;
+      const res=await fetchFullOnlineSongs(query);
+      const key=clean.toLowerCase().slice(0,6);
+      const r=res.find(x=>x.title.toLowerCase().includes(key))||res[0];
+      if(r){
+        let changed=false;
+        if(artistOf(s)==='Unknown artist'&&r.artist&&r.artist!=='Unknown artist'){art[s.name]=r.artist;changed=true}
+        if(!yearOf(s)&&r.year){s.year=r.year;st.yr[s.name]=s.year;changed=true}
+        if(!s.genre&&r.genre){s.genre=r.genre;st.gn[s.name]=s.genre;changed=true}
+        if(!s.cov&&r.cov){s.cov=r.cov;st.cov[s.name]=s.cov;changed=true}
+        if(changed)updated++;
+      }
+    }catch(e){}
+    await new Promise(r=>setTimeout(r,250));
+  }
+  busy('');save();saveFastCatalog();render();
+  sheet(stopScan?'Stopped':'Artist Details Saved',[{l:`Saved artist & cover details for ${updated} of ${k} checked songs`}]);
+}
+
+// Unified Main Click & Input Handlers
+$('#main').onclick=e=>{
+  const g=k=>e.target.closest('['+k+']');
+  let x;
+  if(x=g('data-open')){sel=x.dataset.open;q='';render()}
+  else if(x=g('data-quick')){gq=x.dataset.quick;$('#gs').value=gq;render()}
+  else if(x=g('data-del')){const k=x.dataset.del;sheet('Delete “'+k+'”?',[{l:'Delete Playlist',f:()=>{delete pl[k];save();render()}},{l:'Cancel'}])}
+  else if(x=g('data-play')){play(+x.dataset.play,currentList())}
+  else if(x=g('data-findone')){lookupSingleSong(currentList()[+x.dataset.findone])}
+  else if(x=g('data-more')){menu(currentList()[+x.dataset.more])}
+  else if(x=g('data-ren')){const k=x.dataset.ren;ask('Rename folder',k,n=>{if(n){songs.forEach(s=>{if(folderOf(s)===k)st.folder[s.name]=n});save();render()}})}
+  else if(x=g('data-like')){toggleLike(currentList()[+x.dataset.like])}
+  else if(x=g('data-art')){tab='artists';sel=x.dataset.art;q='';render()}
+  else if(x=g('data-sp')){play(+x.dataset.sp,window._lr||[])}
+  else if(x=g('data-op')){play(+x.dataset.op,window._or||[])}
+  else if(x=g('data-apply-onl')){const r=(window._or||[])[+x.dataset.applyOnl];if(r)applyOnlineMetadataToLocal(r)}
+  else if(e.target.closest('#goOnlineBtn')){tab='search';render();$('#gs').focus()}
+  else if(e.target.closest('#shall')){shuf=true;$('#shuf').classList.add('on');const l=songs.filter(isMusic);if(l.length)play(Math.floor(Math.random()*l.length),l)}
+  else if(e.target.id==='sortb'){sortBy={Title:'Artist',Artist:'Recent',Recent:'Title'}[sortBy];render()}
+  else if(e.target.id==='back'){sel=null;q='';render()}
+  else if(e.target.id==='playall'){const l=currentList();if(l.length)play(0,l)}
+  else if(e.target.id==='newpl'){ask('New playlist name','',n=>{if(n&&!pl[n]){pl[n]=[];save();render()}})}
+  else if(e.target.id==='fixart'){fixArtists()}
+  // DJ Controls
+  else if(e.target.id==='amix'){dk.forEach(d=>{if(d.a.src)d.a.play().catch(()=>{})});clearInterval(mixT);const f=cx;let n=0;mixT=setInterval(()=>{n++;cx=f+(1-f)*n/40;dvol();const c=$('#cross');if(c)c.value=cx;if(n>=40)clearInterval(mixT)},200)}
+  else if(x=g('data-dl')){openDeckPicker(+x.dataset.dl)}
+  else if(x=g('data-dp')){const d=dk[+x.dataset.dp];if(d.a.src)d.a.paused?d.a.play().catch(()=>{}):d.a.pause()}
+  else if(x=g('data-dc')){dk[+x.dataset.dc].a.currentTime=0}
+  else if(x=g('data-dn')){const[a,n]=x.dataset.dn.split('-').map(Number),d=dk[a];if(d.bpm&&d.a.src){d.ls=d.a.currentTime;d.le=d.ls+n*60/d.bpm;d.lp=true;render()}}
+  else if(x=g('data-dt')){const d=dk[+x.dataset.dt],n=Date.now();if(d.taps.length&&n-d.taps[d.taps.length-1]>2000)d.taps=[];d.taps.push(n);d.taps=d.taps.slice(-8);if(d.taps.length>1)d.bpm=60000/((d.taps[d.taps.length-1]-d.taps[0])/(d.taps.length-1));render()}
+  else if(x=g('data-db')){const d=dk[+x.dataset.db];d.off=d.a.currentTime;render()}
+  else if(x=g('data-di')){const d=dk[+x.dataset.di];d.ls=d.a.currentTime;render()}
+  else if(x=g('data-do')){const d=dk[+x.dataset.do];if(d.a.currentTime>d.ls){d.le=d.a.currentTime;d.lp=true}render()}
+  else if(x=g('data-dlo')){const d=dk[+x.dataset.dlo];d.lp=!d.lp;render()}
+};
+
+$('#main').oninput=e=>{
+  const t=e.target;
+  if(t.id==='cross'){cx=+t.value;dvol()}
+  else if(t.dataset.dv!==undefined){dk[+t.dataset.dv].v=+t.value;dvol()}
+  else if(t.dataset.dsp!==undefined){const i=+t.dataset.dsp;dk[i].a.playbackRate=+t.value;const l=$('#dsl'+i);if(l)l.textContent='Tempo '+(+t.value).toFixed(2)+'x'}
+  else if(t.dataset.ds!==undefined){const a=dk[+t.dataset.ds].a;if(a.duration)a.currentTime=t.value/100*a.duration}
+};
+
+$('#gs').oninput=e=>{gq=e.target.value;if(gq.trim()&&tab!=='search')tab='search';render()};
+$('#gs').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(gt);onlineRes()}};
+$('#gsClr').onclick=()=>{gq='';$('#gs').value='';render()};
+
+const EQB=[60,230,910,3600,14000],EQP={Flat:[0,0,0,0,0],'Bass Boost':[8,5,0,0,0],Treble:[0,0,0,4,8],Vocal:[-3,-1,4,3,-1]};let eqC=null,eqF=[];
+function eqInit(){if(eqC)return;eqC=new(window.AudioContext||window.webkitAudioContext)();let n=eqC.createMediaElementSource(A);EQB.forEach((f,i)=>{const b=eqC.createBiquadFilter();b.type=i===0?'lowshelf':i===4?'highshelf':'peaking';b.frequency.value=f;b.gain.value=0;n.connect(b);n=b;eqF.push(b)});n.connect(eqC.destination)}
+function openEq(){try{eqInit();eqC.resume()}catch(e){sheet('Equalizer unavailable',[{l:'This browser cannot apply the equalizer.'}]);return}
+ close();const d=document.createElement('div');d.className='sheetbg';
+ d.innerHTML='<div class="sheet"><h3>Equalizer</h3><div class="bar" style="flex-wrap:wrap">'+Object.keys(EQP).map(k=>'<button class="pill" data-p="'+k+'">'+k+'</button>').join('')+'</div>'+EQB.map((f,i)=>'<div class="s">'+(f>=1000?f/1000+' kHz':f+' Hz')+'</div><input type="range" class="seek" data-e="'+i+'" min="-12" max="12" step="1" value="'+eqF[i].gain.value+'">').join('')+'<div class="note">Works on local files from your device.</div><button class="ok">Done</button></div>';
+ d.onclick=e=>{if(e.target===d)close()};document.body.appendChild(d);
+ d.oninput=e=>{const i=e.target.dataset.e;if(i!==undefined)eqF[+i].gain.value=+e.target.value};
+ d.querySelector('.ok').onclick=close;
+ d.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{EQP[b.dataset.p].forEach((v,i)=>{eqF[i].gain.value=v;d.querySelector('[data-e="'+i+'"]').value=v})})}
+$('#eqb').onclick=openEq;
+
+render();
+</script>
+</body>
+</html>
